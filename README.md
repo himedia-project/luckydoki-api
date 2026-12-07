@@ -248,10 +248,11 @@ https://www.figma.com/design/fKeAplwU25tyqQQlonz3oI/luckydoki?node-id=0-1&t=gSTm
 # 2) dev 이미지 재빌드 후 실행
 ./run.sh --build
 
-# 3) dev DB 초기화 (create + data.sql + NotProd) 후 자동으로 안전 모드 복귀 및 ES 색인 검증
+# 3) dev DB 초기화 (create + data.sql + NotProd + 엑셀 상품 이미지 MinIO 시딩) 후 안전 모드 자동 복귀
 ./run.sh --init-db
 ./run.sh --init-db -y        # 확인 프롬프트 생략
 ./run.sh --init-db --build   # 이미지 재빌드 포함 초기화
+./run.sh --init-images       # 기존 DB 유지 + 엑셀 상품 이미지만 MinIO에 보충 시딩
 
 # 4) prod 환경 실행 (--prod에서는 --init-db 자동 차단)
 ./run.sh --prod --build
@@ -268,7 +269,8 @@ https://www.figma.com/design/fKeAplwU25tyqQQlonz3oI/luckydoki?node-id=0-1&t=gSTm
 | `--dev` | 개발 환경 사용 (기본값, `docker-compose.dev.yml`) |
 | `--prod` | 운영 환경 사용 (`docker-compose.prod.yml`) |
 | `--build`, `-b` | `spring-app-api` 이미지를 다시 빌드 후 실행 |
-| `--init-db` | (`dev` 전용) 기존 테이블 재생성(`create`) + `sql/data.sql` + `NotProd` 1회 적재 후 자동으로 안전 모드(`update` + `never`)로 복귀 및 MySQL/Elasticsearch 건수 검증 |
+| `--init-db` | (`dev` 전용) 기존 테이블 재생성(`create`) + `sql/data.sql` + `InitData` + 더미 이미지(상품 743·커뮤니티 196·카테고리 9·이벤트 7·기본 프로필 3) MinIO 시딩(기존 파일 스킵) 후 안전 모드(`update` + `never`)로 복귀 및 건수 검증 |
+| `--init-images` | (`dev` 전용) 기존 DB 유지 상태에서 더미 이미지(상품·커뮤니티·카테고리·이벤트·기본 프로필)를 MinIO에 보충 시딩 후 안전 모드로 복귀 |
 | `-y`, `--yes` | `--init-db` 실행 시 확인 프롬프트 생략 |
 | `--down` | 컨테이너 중지 및 제거 (`docker compose down`) |
 | `--logs` | `spring_app_api` 실시간 로그 출력 |

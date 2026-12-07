@@ -236,6 +236,7 @@ services:
       SPRING_PROFILES_ACTIVE: dev
       DEV_DDL_AUTO: ${DEV_DDL_AUTO:-update}
       DEV_SQL_INIT_MODE: ${DEV_SQL_INIT_MODE:-never}
+      DEV_SEED_IMAGES: ${DEV_SEED_IMAGES:-false}
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}

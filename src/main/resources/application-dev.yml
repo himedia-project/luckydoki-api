@@ -33,6 +33,8 @@ spring:
 
 app:
   props:
+    minio:
+      seed-dummy-images: ${DEV_SEED_IMAGES:false} # true일 때 초기 더미 이미지 -> MinIO 자동 시딩
     social:
       kakao:
         redirect-uri: ${KAKAO_DEV_REDIRECT_URI}

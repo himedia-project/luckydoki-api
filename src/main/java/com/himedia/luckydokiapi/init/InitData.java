@@ -6,8 +6,6 @@ import com.himedia.luckydokiapi.domain.member.enums.MemberActive;
 import com.himedia.luckydokiapi.domain.member.enums.MemberRole;
 import com.himedia.luckydokiapi.domain.member.enums.PushActive;
 import com.himedia.luckydokiapi.domain.member.repository.MemberRepository;
-import com.himedia.luckydokiapi.domain.notification.enums.NotificationType;
-import com.himedia.luckydokiapi.domain.notification.service.NotificationService;
 import com.himedia.luckydokiapi.domain.shop.entity.Shop;
 import com.himedia.luckydokiapi.domain.shop.repository.ShopRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.ArrayList;
@@ -26,7 +23,7 @@ import java.util.List;
 @Configuration
 //@Profile({"!prod"})
 @RequiredArgsConstructor
-public class NotProd {
+public class InitData {
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
@@ -69,7 +66,7 @@ public class NotProd {
                             .email("user" + i + "@test.com")
                             .nickName("user" + i)
                             .profileImage(USER_DEFAULT_IMAGE)
-                            .password(passwordEncoder.encode("1234"))
+                            .password(passwordEncoder.encode("Password123!"))
                             .phone("010-1234-5678")
                             .active(MemberActive.Y)
                             .pushActive(PushActive.Y)
@@ -84,7 +81,7 @@ public class NotProd {
                             .email("seller" + i + "@test.com")
                             .nickName("seller" + i)
                             .profileImage(SELLER_DEFAULT_IMAGE)
-                            .password(passwordEncoder.encode("1234"))
+                            .password(passwordEncoder.encode("Password123!"))
                             .phone("010-1234-5678")
                             .active(MemberActive.Y)
                             .pushActive(PushActive.Y)
@@ -98,7 +95,7 @@ public class NotProd {
                         .email("admin@test.com")
                         .nickName("admin")
                         .profileImage(ADMIN_DEFAULT_IMAGE)
-                        .password(passwordEncoder.encode("1234"))
+                        .password(passwordEncoder.encode("Password123!"))
                         .phone("010-1234-5678")
                         .active(MemberActive.Y)
                         .pushActive(PushActive.Y)

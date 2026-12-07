@@ -3,11 +3,14 @@ package com.himedia.luckydokiapi.util.file;
 import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
 import io.minio.GetObjectResponse;
+import io.minio.ListObjectsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
+import io.minio.Result;
 import io.minio.SetBucketPolicyArgs;
+import io.minio.messages.Item;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,11 +22,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.himedia.luckydokiapi.util.file.FileNameUtil.*;
@@ -249,6 +255,45 @@ public class MinioUtil {
             return new ByteArrayResource(data);
         } catch (Exception e) {
             throw new IOException("MinIO에서 파일 리소스를 가져오지 못했습니다: " + fileName, e);
+        }
+    }
+
+    /**
+     * 현재 MinIO 버킷에 존재하는 모든 오브젝트 키 조회 (시딩 멱등성 체크용)
+     */
+    public Set<String> listObjectNames() {
+        Set<String> names = new HashSet<>();
+        try {
+            Iterable<Result<Item>> results = minioClient.listObjects(
+                    ListObjectsArgs.builder().bucket(bucketName).recursive(true).build()
+            );
+            for (Result<Item> result : results) {
+                names.add(result.get().objectName());
+            }
+        } catch (Exception e) {
+            log.warn("MinIO 오브젝트 목록 조회 중 오류: {}", e.getMessage());
+        }
+        return names;
+    }
+
+    /**
+     * 지정된 오브젝트 키 그대로 바이트 배열을 MinIO에 업로드 (초기 더미 이미지 시딩용)
+     */
+    public void uploadBytes(String objectName, byte[] data, String contentType) {
+        String resolvedContentType = (contentType != null && !contentType.isBlank())
+                ? contentType
+                : getContentType(getFileExtension(objectName));
+        try (InputStream inputStream = new ByteArrayInputStream(data)) {
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .stream(inputStream, data.length, -1)
+                            .contentType(resolvedContentType)
+                            .build()
+            );
+        } catch (Exception e) {
+            throw new RuntimeException("MinIO 바이트 업로드 실패 (" + objectName + "): " + e.getMessage(), e);
         }
     }
 }

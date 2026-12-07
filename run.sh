@@ -8,8 +8,9 @@ ENV_MODE="dev"
 ACTION="up"
 BUILD_FLAG=false
 INIT_DB=false
+INIT_IMAGES=false
 AUTO_YES=false
-TIMEOUT_SEC=180
+TIMEOUT_SEC=300
 
 usage() {
   cat <<'EOF'
@@ -19,8 +20,9 @@ usage() {
   --dev              개발 환경 사용 (기본값, docker-compose.dev.yml)
   --prod             운영 환경 사용 (docker-compose.prod.yml)
   --build, -b        spring-app-api 이미지를 다시 빌드 후 실행
-  --init-db          (dev 전용) DB 초기화(create + data.sql) 1회 실행 후
+  --init-db          (dev 전용) DB 초기화(create + data.sql) + 상품 이미지 MinIO 시딩 후
                      자동으로 안전 모드(update + never)로 복귀 및 검증
+  --init-images      (dev 전용) 기존 DB 유지 상태에서 초기 더미 이미지를 MinIO에 시딩
   -y, --yes          --init-db 실행 시 확인 프롬프트 생략
   --down             컨테이너 중지 및 제거 (docker compose down)
   --logs             spring_app_api 실시간 로그 보기
@@ -30,8 +32,9 @@ usage() {
 예시:
   ./run.sh                    # dev 환경 일반 실행 (안전 모드: update/never)
   ./run.sh --build            # dev 환경 이미지 재빌드 후 실행
-  ./run.sh --init-db          # dev DB 초기화(data.sql + NotProd + ES 색인) 후 안전 모드 복귀
-  ./run.sh --init-db --build  # 이미지 재빌드 + DB 초기화
+  ./run.sh --init-db          # dev DB 초기화(data.sql + NotProd + MinIO 이미지 + ES)
+  ./run.sh --init-db --build  # 이미지 재빌드 + DB 초기화 + MinIO 이미지 시딩
+  ./run.sh --init-images      # 기존 DB 유지 + 초기 더미 이미지만 MinIO에 보충 업로드
   ./run.sh --prod --build     # prod 환경 실행
   ./run.sh --down             # dev 컨테이너 종료
   ./run.sh --logs             # spring_app_api 로그 확인
@@ -54,6 +57,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --init-db)
       INIT_DB=true
+      shift
+      ;;
+    --init-images)
+      INIT_IMAGES=true
       shift
       ;;
     -y|--yes)
@@ -121,7 +128,7 @@ wait_for_spring_log() {
       exit 1
     fi
 
-    if docker logs spring_app_api 2>&1 | grep -qF "$pattern"; then
+    if docker logs spring_app_api 2>&1 | grep -F "$pattern" >/dev/null; then
       echo ">>> [${label}] 완료! (${elapsed}초)"
       return 0
     fi
@@ -155,6 +162,16 @@ case "$ACTION" in
     ;;
 esac
 
+print_minio_summary() {
+  local minio_user minio_pass minio_bucket
+  minio_user=$(get_env_val "MINIO_ROOT_USER")
+  minio_pass=$(get_env_val "MINIO_ROOT_PASSWORD")
+  minio_bucket=$(get_env_val "MINIO_BUCKET_NAME")
+
+  echo -n "MinIO 버킷 오브젝트 수 (${minio_bucket}): "
+  docker exec minio sh -c "mc alias set local http://localhost:9000 \"${minio_user}\" \"${minio_pass}\" >/dev/null 2>&1 && mc ls \"local/${minio_bucket}\" | wc -l" 2>/dev/null || echo "조회 실패"
+}
+
 if [[ "$INIT_DB" == true ]]; then
   if [[ "$ENV_MODE" == "prod" ]]; then
     echo "[차단] 운영 환경(--prod)에서는 --init-db 옵션을 사용할 수 없습니다."
@@ -162,7 +179,7 @@ if [[ "$INIT_DB" == true ]]; then
   fi
 
   if [[ "$AUTO_YES" == false ]]; then
-    echo "[주의] dev MySQL(luckydoki)의 기존 테이블/데이터가 삭제되고 data.sql로 재생성됩니다."
+    echo "[주의] dev MySQL(luckydoki)의 기존 테이블/데이터가 삭제되고 data.sql + MinIO 상품 이미지가 적재됩니다."
     read -r -p "계속 진행할까요? (y/N): " answer
     if [[ ! "$answer" =~ ^[Yy]$ ]]; then
       echo "취소되었습니다."
@@ -175,20 +192,21 @@ if [[ "$INIT_DB" == true ]]; then
     docker compose -f "$COMPOSE_FILE" build spring-app-api
   fi
 
-  echo ">>> [2/4] 인프라 기동 및 DB 초기화 모드(create + always) 실행 중..."
+  echo ">>> [2/4] 인프라 기동 및 DB 초기화 + MinIO 상품 이미지 시딩 실행 중..."
   # 인프라 서비스 먼저 기동 (spring-app-api 제외)
   docker compose -f "$COMPOSE_FILE" up -d db mongodb redis elasticsearch kafka minio minio-init logstash kibana
 
-  # spring-app-api만 초기화 모드(create + always)로 재생성
+  # spring-app-api만 초기화 모드(create + always + seed-images)로 재생성
   docker compose -f "$COMPOSE_FILE" rm -sf spring-app-api
-  DEV_DDL_AUTO=create DEV_SQL_INIT_MODE=always \
+  DEV_DDL_AUTO=create DEV_SQL_INIT_MODE=always DEV_SEED_IMAGES=true \
     docker compose -f "$COMPOSE_FILE" up -d spring-app-api
 
-  wait_for_spring_log "Welcome Coupon, Member, Shop" "1단계: data.sql + NotProd 초기화"
+  wait_for_spring_log "Welcome Coupon, Member, Shop" "1-1단계: data.sql + NotProd 초기화"
+  wait_for_spring_log "MinIO dummy image seeding completed" "1-2단계: 초기 더미 이미지 MinIO 시딩"
 
   echo ">>> [3/4] 안전 모드(update + never)로 자동 복귀 및 Elasticsearch 색인 중..."
   docker compose -f "$COMPOSE_FILE" rm -sf spring-app-api
-  DEV_DDL_AUTO=update DEV_SQL_INIT_MODE=never \
+  DEV_DDL_AUTO=update DEV_SQL_INIT_MODE=never DEV_SEED_IMAGES=false \
     docker compose -f "$COMPOSE_FILE" up -d spring-app-api
 
   wait_for_spring_log "Started LuckydokiApiApplication" "2단계: 안전 모드 기동 & ES 색인"
@@ -202,9 +220,11 @@ if [[ "$INIT_DB" == true ]]; then
     "SELECT 'category' AS table_name, COUNT(*) AS row_count FROM category
      UNION ALL SELECT 'tag', COUNT(*) FROM tag
      UNION ALL SELECT 'product', COUNT(*) FROM product
+     UNION ALL SELECT 'product_image_list', COUNT(*) FROM product_image_list
      UNION ALL SELECT 'review', COUNT(*) FROM review
      UNION ALL SELECT 'event', COUNT(*) FROM event
      UNION ALL SELECT 'community', COUNT(*) FROM community
+     UNION ALL SELECT 'community_image_list', COUNT(*) FROM community_image_list
      UNION ALL SELECT 'comment', COUNT(*) FROM comment
      UNION ALL SELECT 'member', COUNT(*) FROM member
      UNION ALL SELECT 'shop', COUNT(*) FROM shop
@@ -219,7 +239,39 @@ if [[ "$INIT_DB" == true ]]; then
   curl -sf http://localhost:9200/communities/_count || echo "조회 실패"
   echo ""
   echo ""
-  echo ">>> DB 초기화 및 안전 모드 전환이 완료되었습니다! (http://localhost:8080/swagger-ui/index.html)"
+  print_minio_summary
+  echo ""
+  echo ">>> DB 초기화, MinIO 이미지 시딩 및 안전 모드 전환이 완료되었습니다! (http://localhost:8080/swagger-ui/index.html)"
+  exit 0
+fi
+
+if [[ "$INIT_IMAGES" == true ]]; then
+  if [[ "$ENV_MODE" == "prod" ]]; then
+    echo "[차단] 운영 환경(--prod)에서는 --init-images 옵션을 사용할 수 없습니다."
+    exit 1
+  fi
+
+  if [[ "$BUILD_FLAG" == true ]]; then
+    echo ">>> [1/3] spring-app-api 이미지 빌드 중..."
+    docker compose -f "$COMPOSE_FILE" build spring-app-api
+  fi
+
+  echo ">>> [2/3] 인프라 기동 및 초기 더미 이미지 MinIO 시딩 실행 중..."
+  docker compose -f "$COMPOSE_FILE" up -d db mongodb redis elasticsearch kafka minio minio-init logstash kibana
+
+  docker compose -f "$COMPOSE_FILE" rm -sf spring-app-api
+  DEV_DDL_AUTO=update DEV_SQL_INIT_MODE=never DEV_SEED_IMAGES=true \
+    docker compose -f "$COMPOSE_FILE" up -d spring-app-api
+
+  wait_for_spring_log "MinIO dummy image seeding completed" "상품 이미지 MinIO 시딩"
+
+  echo ">>> [3/3] 안전 모드(DEV_SEED_IMAGES=false)로 복귀 중..."
+  docker compose -f "$COMPOSE_FILE" rm -sf spring-app-api
+  DEV_DDL_AUTO=update DEV_SQL_INIT_MODE=never DEV_SEED_IMAGES=false \
+    docker compose -f "$COMPOSE_FILE" up -d spring-app-api
+
+  wait_for_spring_log "Started LuckydokiApiApplication" "안전 모드 기동"
+  print_minio_summary
   exit 0
 fi
 
