@@ -32,7 +32,7 @@ public class ImageController {
 
     @Operation(
             summary = "이미지 조회 (레거시)",
-            description = "CloudFront를 통해 이미지를 조회합니다. 레거시 API입니다.",
+            description = "MinIO를 통해 이미지를 조회합니다. 레거시 API입니다.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "이미지 조회 성공"),
                     @ApiResponse(responseCode = "404", description = "이미지를 찾을 수 없음"),
@@ -47,7 +47,7 @@ public class ImageController {
 
     @Operation(
             summary = "이미지 조회",
-            description = "CloudFront를 통해 이미지를 조회합니다. 최적의 캐싱 설정이 적용됩니다.",
+            description = "MinIO를 통해 이미지를 조회합니다. 최적의 캐싱 설정이 적용됩니다.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "이미지 조회 성공"),
                     @ApiResponse(responseCode = "404", description = "이미지를 찾을 수 없음"),
@@ -59,14 +59,14 @@ public class ImageController {
             @Parameter(description = "조회할 이미지 파일명")
             @PathVariable String fileName) {
         try {
-            // CloudFront에서 리소스 가져오기
+            // MinIO에서 리소스 가져오기
             Resource resource = fileService.getFileResource(fileName);
 
             // 파일 확장자에 따른 미디어 타입 결정
             String mediaType = determineMediaType(fileName);
 
             return ResponseEntity.ok()
-                    // CloudFront의 캐싱 전략과 일치하도록 1년 캐시 설정
+                    // 1년 캐시 설정
                     .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic())
                     .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
                     .contentType(MediaType.parseMediaType(mediaType))
@@ -79,7 +79,7 @@ public class ImageController {
 
     @Operation(
             summary = "이미지 업로드",
-            description = "S3에 이미지를 업로드.",
+            description = "MinIO에 이미지를 업로드.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "업로드 성공", content = @Content(schema = @Schema(type = "string"), mediaType = "text/plain")),
                     @ApiResponse(responseCode = "400", description = "잘못된 요청 또는 파일 형식")
@@ -94,7 +94,7 @@ public class ImageController {
 
     @Operation(
             summary = "썸네일 이미지 업로드",
-            description = "S3에 썸네일 이미지를 업로드.",
+            description = "MinIO에 썸네일 이미지를 업로드.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "업로드 성공", content = @Content(schema = @Schema(type = "string"), mediaType = "text/plain")),
                     @ApiResponse(responseCode = "400", description = "잘못된 요청 또는 파일 형식")

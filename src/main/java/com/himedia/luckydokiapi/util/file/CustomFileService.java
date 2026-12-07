@@ -19,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomFileService {
 
-    private final AwsS3Util s3Util;
+    private final MinioUtil minioUtil;
 
 //    @PostConstruct
 //    public void init() {
@@ -36,44 +36,44 @@ public class CustomFileService {
 //    }
 
 
-    // === S3 관련 메서드들 ===
+    // === MinIO 스토리지 관련 메서드들 ===
 
     /**
-     * 파일 s3 업로드
+     * 파일 업로드
      * @param file 업로드할 파일
      * @return 업로드된 파일명
      */
     public String uploadS3File(MultipartFile file) {
-        return s3Util.uploadFile(file);
+        return minioUtil.uploadFile(file);
     }
 
     /**
-     * 파일리스트 s3 업로드
+     * 파일리스트 업로드
      *
      * @param files 업로드할 파일 리스트
      * @return 업로드된 파일명 리스트
      * @throws RuntimeException
      */
     public List<String> uploadS3Files(List<MultipartFile> files) {
-        return s3Util.uploadFiles(files);
+        return minioUtil.uploadFiles(files);
     }
 
     /**
-     * 파일 썸네일로 s3 업로드
+     * 파일 썸네일로 업로드
      * @param file 업로드할 파일
      * @return 업로드된 파일명
      */
     public String uploadToThumbnailS3File(MultipartFile file) {
-        return s3Util.uploadToThumbnailS3File(file);
+        return minioUtil.uploadToThumbnailFile(file);
     }
 
     /**
-     * 파일리스트 썸네일로 s3 업로드
+     * 파일리스트 썸네일로 업로드
      * @param files 업로드할 파일 리스트
      * @return 업로드된 파일명 리스트
      */
     public List<String> uploadToThumbnailS3Files(List<MultipartFile> files) {
-        return s3Util.uploadToThumbnailS3Files(files);
+        return minioUtil.uploadToThumbnailFiles(files);
     }
 
     /**
@@ -83,7 +83,7 @@ public class CustomFileService {
      */
     public ResponseEntity<Resource> getFile(String fileName) {
         try {
-            return s3Util.getFile(fileName);
+            return minioUtil.getFile(fileName);
         } catch (IOException e) {
             log.error("getFile error: {}", e.getMessage());
             throw new RuntimeException("Failed to get file: " + fileName);
@@ -91,25 +91,25 @@ public class CustomFileService {
     }
 
     /**
-     * s3 파일 삭제
+     * 파일 삭제
      * @param fileNames 삭제할 파일명 리스트
      */
     public void deleteS3Files(List<String> fileNames) {
         if (fileNames == null || fileNames.isEmpty()) {
             return;
         }
-        s3Util.deleteFiles(fileNames);
+        minioUtil.deleteFiles(fileNames);
     }
 
     /**
-     * s3 파일 삭제
+     * 파일 삭제
      * @param fileName 삭제할 파일명
      */
     public void deleteS3File(String fileName) {
         if (fileName == null) {
             return;
         }
-        s3Util.deleteFile(fileName);
+        minioUtil.deleteFile(fileName);
     }
 
     /**
@@ -230,18 +230,18 @@ public class CustomFileService {
     }
 
     /**
-     * CloudFront/S3에서 이미지 URL 가져오기
+     * MinIO에서 이미지 URL 가져오기
      * @param fileName 이미지 파일 이름
-     * @return CloudFront URL
+     * @return MinIO 공개 URL
      */
     public String getS3Url(String fileName) {
-        return s3Util.getUrl(fileName);
+        return minioUtil.getUrl(fileName);
     }
 
     /**
-     * S3에 저장된 이미지 경로를 CloudFront URL로 변환하여 가져온다.
+     * MinIO에 저장된 이미지 경로를 공개 URL로 변환하여 가져온다.
      * @param stringList 이미지 파일 이름 리스트
-     * @return merged한 CloudFront 이미지 경로 리스트 문자열
+     * @return merged한 이미지 경로 리스트 문자열
      */
     public String getMergedS3ImagePathList(List<String> stringList) {
         if (stringList == null || stringList.isEmpty()) {
@@ -261,16 +261,16 @@ public class CustomFileService {
 
 
     /**
-     * CloudFront에서 파일 리소스 가져오기
+     * MinIO에서 파일 리소스 가져오기
      * @param fileName 파일명
      * @return 파일 리소스
      */
     public Resource getFileResource(String fileName) {
         try {
-            return s3Util.getResource(fileName);
+            return minioUtil.getResource(fileName);
         } catch (IOException e) {
             log.error("getFileResource 오류: {}", e.getMessage());
-            throw new RuntimeException("CloudFront에서 파일 리소스를 가져오는데 실패했습니다: " + fileName);
+            throw new RuntimeException("MinIO에서 파일 리소스를 가져오는데 실패했습니다: " + fileName);
         }
     }
 

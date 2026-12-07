@@ -237,8 +237,8 @@ https://www.figma.com/design/fKeAplwU25tyqQQlonz3oI/luckydoki?node-id=0-1&t=gSTm
 ### 2. 환경별 구성
 | 환경 | Compose 파일 | Spring 프로파일 | 구성 요약 |
 | --- | --- | --- | --- |
-| **개발 (`dev`)** | `docker-compose.dev.yml` | `application-dev.yml` (`dev`) | MySQL(`3308`), MongoDB(`27017`), Redis(`6379`), Elasticsearch(`9200`), Kafka KRaft(`9092`), Logstash, Kibana(`5601`), `spring-app-api`(`8080`) |
-| **운영 (`prod`)** | `docker-compose.prod.yml` | `application-prod.yml` (`prod`) | 외부 RDS / MongoDB Atlas 연동 전제, Redis / Elasticsearch / Kafka KRaft / Logstash / Kibana / `spring-app-api`(`8080`) |
+| **개발 (`dev`)** | `docker-compose.dev.yml` | `application-dev.yml` (`dev`) | MySQL(`3308`), MongoDB(`27017`), Redis(`6379`), Elasticsearch(`9200`), Kafka KRaft(`9092`), MinIO(`9000`/`9001`), Logstash, Kibana(`5601`), `spring-app-api`(`8080`) |
+| **운영 (`prod`)** | `docker-compose.prod.yml` | `application-prod.yml` (`prod`) | 외부 RDS / MongoDB Atlas 연동 전제, Redis / Elasticsearch / Kafka KRaft / MinIO / Logstash / Kibana / `spring-app-api`(`8080`) |
 
 ### 3. `run.sh` 사용법 (Git Bash / Linux / macOS)
 ```bash
@@ -277,6 +277,7 @@ https://www.figma.com/design/fKeAplwU25tyqQQlonz3oI/luckydoki?node-id=0-1&t=gSTm
 
 ### 5. 주요 로컬 접속 정보 (`dev`)
 - **Swagger UI**: `http://localhost:8080/swagger-ui/index.html`
+- **MinIO Console**: `http://localhost:9001` (S3 API: `http://localhost:9000`, 기본 계정: `luckydoki` / `luckydoki1234`)
 - **Kibana**: `http://localhost:5601`
 - **Elasticsearch**: `http://localhost:9200`
 - **MySQL**: `localhost:3308` / **Redis**: `localhost:6379` / **Kafka**: `localhost:9092`

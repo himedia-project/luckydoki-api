@@ -68,9 +68,8 @@ dependencies {
     // security
     implementation 'org.springframework.boot:spring-boot-starter-security'
 
-    // AWS SDK v2 (완전 마이그레이션)
-    implementation 'software.amazon.awssdk:s3:2.20.26'
-    implementation 'software.amazon.awssdk:auth:2.20.26'
+    // MinIO Object Storage
+    implementation 'io.minio:minio:8.5.14'
 
     // thumbnailator(gif,webp 지원 x)
     implementation 'net.coobird:thumbnailator:0.4.19'

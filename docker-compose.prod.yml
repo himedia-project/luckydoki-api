@@ -132,6 +132,49 @@ services:
         max-size: "50m"
         max-file: "5"
 
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    restart: always
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: minio_init
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 \"$$MINIO_ROOT_USER\" \"$$MINIO_ROOT_PASSWORD\" &&
+      mc mb --ignore-existing \"local/$$MINIO_BUCKET_NAME\" &&
+      mc anonymous set download \"local/$$MINIO_BUCKET_NAME\"
+      "
+
   spring-app-api:
     build:
       context: .
@@ -151,6 +194,7 @@ services:
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       LOGSTASH_HOST: logstash
+      MINIO_ENDPOINT: http://minio:9000
     volumes:
       - app_logs:/app/logs
     depends_on:
@@ -160,6 +204,10 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     logging:
       driver: json-file
       options:
@@ -170,4 +218,5 @@ volumes:
   redis_data:
   elasticsearch_data:
   kafka_data:
+  minio_data:
   app_logs:

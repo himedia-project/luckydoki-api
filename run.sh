@@ -177,7 +177,7 @@ if [[ "$INIT_DB" == true ]]; then
 
   echo ">>> [2/4] 인프라 기동 및 DB 초기화 모드(create + always) 실행 중..."
   # 인프라 서비스 먼저 기동 (spring-app-api 제외)
-  docker compose -f "$COMPOSE_FILE" up -d db mongodb redis elasticsearch kafka logstash kibana
+  docker compose -f "$COMPOSE_FILE" up -d db mongodb redis elasticsearch kafka minio minio-init logstash kibana
 
   # spring-app-api만 초기화 모드(create + always)로 재생성
   docker compose -f "$COMPOSE_FILE" rm -sf spring-app-api
