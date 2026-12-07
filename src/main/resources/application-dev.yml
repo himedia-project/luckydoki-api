@@ -1,0 +1,46 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DEV_MYSQL_URL}
+    username: ${DEV_MYSQL_USERNAME}
+    password: ${DEV_MYSQL_PASSWORD}
+
+  jpa:
+    open-in-view: false # open in view 설정
+    hibernate:
+      ddl-auto: ${DEV_DDL_AUTO:update} # 초기화 시 create, 평소 update
+    defer-datasource-initialization: true # Hibernate 테이블 생성 후 data.sql 실행
+    properties:
+      hibernate:
+        format_sql: true # SQL 포맷팅
+        highlight_sql: true # SQL 하이라이트 출력
+        use_sql_comments: true # JPQL SQL 주석 사용
+        default_batch_fetch_size: 100 # 기본 배치 크기 설정
+  sql:
+    init:
+      platform: mysql
+      data-locations: classpath:sql/data.sql
+      mode: ${DEV_SQL_INIT_MODE:never} # 초기화 시 always, 평소 never
+
+  data:
+    mongodb:
+      uri: ${DEV_MONGODB_URI}
+      database: ${MONGODB_DATABASE}
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD}
+
+app:
+  props:
+    social:
+      kakao:
+        redirect-uri: ${KAKAO_DEV_REDIRECT_URI}
+      google:
+        redirect-uri: ${GOOGLE_DEV_REDIRECT_URI}
+
+logging:
+  level:
+    org.hibernate.SQL: debug # Hibernate SQL 로그 레벨
+    org.hibernate.orm.jdbc.bind: trace # Hibernate SQL 바인딩 로그 레벨
+    org.springframework.transaction.interceptor: trace # Spring 트랜잭션 인터셉터 로그 레벨

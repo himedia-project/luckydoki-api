@@ -147,7 +147,7 @@ services:
 #    ports:
 #      - "8989:8080"
 #    environment:
-#      KAFKA_CLUSTERS_0_NAME: local
+#      KAFKA_CLUSTERS_0_NAME: dev
 #      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
 #    networks:
 #      - app-network
@@ -195,7 +195,9 @@ services:
       - .env
     environment:
       TZ: Asia/Seoul
-      SPRING_PROFILES_ACTIVE: local
+      SPRING_PROFILES_ACTIVE: dev
+      DEV_DDL_AUTO: ${DEV_DDL_AUTO:-update}
+      DEV_SQL_INIT_MODE: ${DEV_SQL_INIT_MODE:-never}
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}

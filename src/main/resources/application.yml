@@ -3,18 +3,8 @@ server:
 
 spring:
   profiles:
-    active: local # 로컬 프로파일 활성화
-    group:
-      local:
-        - common
-      prod:
-        - common
-
----
-spring:
+    default: dev
   config:
-    activate:
-      on-profile: common # 공통 프로파일
     import: optional:file:.env[.properties] # 환경변수 파일 로드
   output:
     ansi:
@@ -22,8 +12,6 @@ spring:
   web:
     resources:
       add-mappings: false # 정적 리소스 매핑 추가 여부 false
-    #  mvc:
-  #    throw-exception-if-no-handler-found: true # 요청 처리 핸들러 없을 때 예외 처리
   servlet:
     multipart:
       enabled: true # 멀티파트 업로드 활성화
@@ -101,7 +89,7 @@ app:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
       access-token-expiration-period: 15 # 액세스 토큰의 유효기간, 분단위 15분, or 150분 = 2시간 30분
-      refresh-token-expiration-period: 1440 # 1440 # 리프레시 토큰의 유효기간, 1440분 = 60 * 24 = 24시간
+      refresh-token-expiration-period: 1440 # 리프레시 토큰의 유효기간, 1440분 = 60 * 24 = 24시간
 
     aws:
       key:
@@ -126,109 +114,3 @@ toss:
 google:
   translation:
     api-key: ${GOOGLE_TRANSLATION_API_KEY}
-
----
-spring:
-  config:
-    activate:
-      on-profile: local
-
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${LOCAL_MYSQL_URL}
-    username: ${LOCAL_MYSQL_USERNAME}
-    password: ${LOCAL_MYSQL_PASSWORD}
-
-  jpa:
-    open-in-view: false # open in view 설정
-    hibernate:
-      ddl-auto: update # 테이블 생성 및 업데이트 전략 (create, create-drop, update, validate, none)
-    #    defer-datasource-initialization: true # true일시, DataSource 초기화 지연
-    properties:
-      hibernate:
-        format_sql: true # SQL 포맷팅
-        highlight_sql: true # SQL 하이라이트 출력
-        use_sql_comments: true # JPQL SQL 주석 사용
-        default_batch_fetch_size: 100 # 기본 배치 크기 설정
-#  sql:
-#    init:
-#      platform: mysql
-#      data-locations: classpath:sql/data.sql
-#      mode: always
-
-  data:
-    mongodb:
-      uri: ${LOCAL_MONGODB_URI}
-      database: ${MONGODB_DATABASE}
-    redis:
-      host: localhost
-      port: 6379
-      password: ${REDIS_PASSWORD}
-
-app:
-  props:
-    social:
-      kakao:
-        redirect-uri: ${KAKAO_LOCAL_REDIRECT_URI}
-      google:
-        redirect-uri: ${GOOGLE_LOCAL_REDIRECT_URI}
-
-logging:
-  level:
-    org.hibernate.SQL: debug # Hibernate SQL 로그 레벨
-    org.hibernate.orm.jdbc.bind: trace # Hibernate SQL 바인딩 로그 레벨
-    org.springframework.transaction.interceptor: trace # Spring 트랜잭션 인터셉터 로그 레벨
-
----
-spring:
-  config:
-    activate:
-      on-profile: prod # 운영 환경
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${PROD_MYSQL_URL}
-    username: ${PROD_MYSQL_USERNAME}
-    password: ${PROD_MYSQL_PASSWORD}
-    hikari:
-      max-lifetime: 600000 # 최대 수명 (밀리초)
-      idle-timeout: 300000 # 유휴 시간 (밀리초)
-      connection-timeout: 30000 # 연결 시간 초과 (밀리초)
-  jpa:
-    open-in-view: false # open in view 설정
-    hibernate:
-      ddl-auto: update # 테이블 생성 및 업데이트 전략 (create, create-drop, update, validate, none)
-    #    defer-datasource-initialization: true # true일시, DataSource 초기화 지연
-    properties:
-      hibernate:
-        format_sql: true # SQL 포맷팅
-        highlight_sql: true # SQL 하이라이트 출력
-        use_sql_comments: true # JPQL SQL 주석 사용
-        default_batch_fetch_size: 100 # 기본 배치 크기 설정
-  #  sql:
-  #    init:
-  #      platform: mysql # SQL 초기화 플랫폼 (mysql, h2, postgresql, oracle, sqlserver)
-  #      data-locations: classpath:sql/data.sql # ddl-auto가 create, create-drop, update일 경우에만 해당, validate/none일 경우 무시됨
-  #      mode: never # SQL 초기화 모드 (always, never, embedded, embedded-always)
-  data:
-    mongodb:
-      uri: ${PROD_MONGODB_URI}
-      database: ${MONGODB_DATABASE}
-    redis:
-      host: localhost
-      port: 6379
-      password: ${REDIS_PASSWORD}
-
-app:
-  props:
-    social:
-      kakao:
-        redirect-uri: ${KAKAO_PROD_REDIRECT_URI}
-      google:
-        redirect-uri: ${GOOGLE_PROD_REDIRECT_URI}
-
-logging:
-  level:
-    org.hibernate.SQL: error # Hibernate SQL 로그 레벨
-#    org.hibernate.SQL: debug # Hibernate SQL 로그 레벨
-#    org.hibernate.orm.jdbc.bind: trace # Hibernate SQL 바인딩 로그 레벨
-#    org.springframework.transaction.interceptor: trace # Spring 트랜잭션 인터셉터 로그 레벨

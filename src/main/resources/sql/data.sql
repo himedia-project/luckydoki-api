@@ -2,7 +2,7 @@
 -- FOREIGN_KEY_CHECKS 비활성화 (기존 코드 유지)
 SET FOREIGN_KEY_CHECKS=0;
 
-# 카테고리 데이터 추가
+-- 카테고리 데이터 추가
 INSERT INTO `category` (`id`, `last_type`, `logo`, `name`, `parent_id`) VALUES (1, 'N', NULL, '패션/주얼리', NULL);
 INSERT INTO `category` (`id`, `last_type`, `logo`, `name`, `parent_id`) VALUES (2, 'N', 's_f94f8d0f-d93f-45b4-ac65-111e4bf5f53d-1-4.png', '주얼리', 1);
 INSERT INTO `category` (`id`, `last_type`, `logo`, `name`, `parent_id`) VALUES (3, 'N', NULL, '케이스/문구', NULL);
@@ -42,7 +42,7 @@ INSERT INTO `category` (`id`, `last_type`, `logo`, `name`, `parent_id`) VALUES (
 
 
 
-# 태그
+-- 태그
 INSERT INTO `tag` (`id`, `created_at`, `modified_at`, `name`) VALUES (1, '2025-03-07 22:12:50', '2025-03-07 22:12:50', '실버반지');
 INSERT INTO `tag` (`id`, `created_at`, `modified_at`, `name`) VALUES (2, '2025-03-07 22:12:50', '2025-03-07 22:12:50', 'silver');
 INSERT INTO `tag` (`id`, `created_at`, `modified_at`, `name`) VALUES (3, '2025-03-07 22:12:50', '2025-03-07 22:12:50', '은반지추천');
@@ -753,7 +753,7 @@ INSERT INTO `tag` (`id`, `created_at`, `modified_at`, `name`) VALUES (707, '2025
 INSERT INTO `tag` (`id`, `created_at`, `modified_at`, `name`) VALUES (708, '2025-03-07 22:16:56', '2025-03-07 22:16:56', '미니인형');
 
 
-# 상품
+-- 상품
 INSERT INTO `product` (`id`, `created_at`, `modified_at`, `approval_status`, `best`, `code`, `del_flag`, `description`, `discount_price`, `discount_rate`, `event`, `is_new`, `name`, `price`, `stock_number`, `category_id`, `shop_id`) VALUES (247, '2025-03-07 22:16:57', '2025-03-18 22:28:28', 'Y', 'Y', '8298411493', b'0', '묘한 컬러의 반짝이는 낚시줄 8가닥이 눈사람 모양 아크릴구슬에 달린 낚시줄 킬러들을 위한 냥난감입니다   *해당 제품은 낚시줄로 제작되어 놀다가 끊어진 다리 등을 아이가 삼키지 않도록 반드시 주의해주세요* 문어아저씨는 낚시줄 전용으로 스틱에는 연결이 불가한 제품이며, 하단에 작은 고리를 만들어 두어 방울이 탈착가능하답니다 😆  후기를 보다보니 아이들이 낚시줄에 홀릭하는 경우가 많아 만들어보았습니다만 굵은 낚시줄을 사용해도 끊어질수있으니 삼키지 못하도록 지켜보시다 바로 치워주셔야 하세요!!!🤣 +구슬부분이 단단하여 아이가 맞지않도록 신경써주세요🙏🏻  낚시줄 컬러는 고정이며 눈사람 모양 아크릴 구슬의 컬러는 랜덤 파스텔컬러입니다.  다리부분이 나일론 재질이라 열을 가하면 형태변형이 가능하답니다!!', 3300, 0, 'N', 'Y', '문어아저씨🐙', 3300, 99, 12, 5);
 INSERT INTO `product` (`id`, `created_at`, `modified_at`, `approval_status`, `best`, `code`, `del_flag`, `description`, `discount_price`, `discount_rate`, `event`, `is_new`, `name`, `price`, `stock_number`, `category_id`, `shop_id`) VALUES (246, '2025-03-07 22:16:56', '2025-03-18 22:28:28', 'Y', 'Y', '4903945670', b'0', '🪴 항균솜을 이용해서 더욱 안전하게 제작했어요 🌿   너무~~ 귀여운 미니 당근 인형입니다🧡🧡  총길이 약 9cm  강아지 장난감으로🐶 아주좋아요💛  🥕 촬영 소품으로 활용해도 굿~~👍   💖 삑삑이는 옵션에서 추가 가능합니다. 💖  💜 키링이나 백참으로도 제작 가능합니다 💜  💛 옵션에서 선택해주세요! +500원 💛', 3000, 0, 'N', 'Y', '🥕미니 당근 인형장난감/키링', 3000, 99, 12, 5);
 INSERT INTO `product` (`id`, `created_at`, `modified_at`, `approval_status`, `best`, `code`, `del_flag`, `description`, `discount_price`, `discount_rate`, `event`, `is_new`, `name`, `price`, `stock_number`, `category_id`, `shop_id`) VALUES (245, '2025-03-07 22:16:55', '2025-03-18 22:28:28', 'Y', 'Y', '3645449272', b'0', '접착제 사용 없이  면로프를 이용해 매듭으로 만든!! 냥이들이 좋아하는 끈!! 을 잘근잘근씹으면서 던지고 놀아요😸  접착제 사용 없이  면로프를 이용해 매듭으로 만든!! 냥이들이 좋아하는 끈!! 을 잘근잘근씹으면서   🍎놀이도 하고  🍎스스로 양치도 하고 면로프만으로 만들어  🍎세탁도 가능!!  🍎묶어서 낚시대나 캣타워에 달아주셔도 좋은!!  대형사이즈에 경우 캣잎쿠션처럼 🍏뒷발 팡팡!! 이 가능해졌어요^^\n🍏무접착로프치카치카🍏', 7000, 0, 'N', 'Y', '고양이장난감😺무접착로프치카치카 °사이즈선택', 7000, 99, 12, 5);
@@ -1003,7 +1003,7 @@ INSERT INTO `product` (`id`, `created_at`, `modified_at`, `approval_status`, `be
 INSERT INTO `product` (`id`, `created_at`, `modified_at`, `approval_status`, `best`, `code`, `del_flag`, `description`, `discount_price`, `discount_rate`, `event`, `is_new`, `name`, `price`, `stock_number`, `category_id`, `shop_id`) VALUES (1, '2025-03-07 22:12:50', '2025-03-18 22:28:17', 'Y', 'Y', '2034460659', b'0', '🧡전작품 전체 92.5% SILVER 입니다🧡 🧡작가추가 해놓으시면 쿠폰발급,이벤트,작품등록시 알려드려요.^^ 🧡작품 구매시 구매수량 관계없이 폴리싱천1장 사은품 증정', 19800, 5, 'N', 'N', '💖할인💖[은반지] 플로우 웨이브 링', 21000, 99, 22, 1);
 
 
-## 상품 이미지
+-- 상품 이미지
 INSERT INTO `product_image_list` (`product_id`, `image_name`, `ord`) VALUES (1, '573bfc86-5a96-4800-b91b-875de300f659-2b2cc53cced249069c2f990c789a7cdb_1440.jpg', 0);
 INSERT INTO `product_image_list` (`product_id`, `image_name`, `ord`) VALUES (1, '07bf7be4-26b5-402f-bc60-03faf45cd237-d64c642a9dad4623a8872f789f0e2782_1440.jpg', 1);
 INSERT INTO `product_image_list` (`product_id`, `image_name`, `ord`) VALUES (1, '6b93f0c8-1aa1-456f-9d10-7fdfff8a5f42-7798c26d63f641ac968cf901792bc9aa_1440.jpg', 2);
@@ -1749,7 +1749,7 @@ INSERT INTO `product_image_list` (`product_id`, `image_name`, `ord`) VALUES (247
 INSERT INTO `product_image_list` (`product_id`, `image_name`, `ord`) VALUES (247, '3c1ff2f8-2ef7-4ecf-947e-6cc7f553f577-cdacf278ff794d79a46f9f66879e363d_1440.jpg', 2);
 
 
-# 상품 태그
+-- 상품 태그
 INSERT INTO `product_tag` (`id`, `product_id`, `tag_id`) VALUES (1, 1, 1);
 INSERT INTO `product_tag` (`id`, `product_id`, `tag_id`) VALUES (2, 1, 2);
 INSERT INTO `product_tag` (`id`, `product_id`, `tag_id`) VALUES (3, 1, 3);
@@ -2968,7 +2968,7 @@ INSERT INTO `product_tag` (`id`, `product_id`, `tag_id`) VALUES (1215, 247, 700)
 INSERT INTO `product_tag` (`id`, `product_id`, `tag_id`) VALUES (1216, 247, 683);
 INSERT INTO `product_tag` (`id`, `product_id`, `tag_id`) VALUES (1217, 247, 703);
 
-## 카테고리 브릿지
+-- 카테고리 브릿지
 INSERT INTO `category_bridge` (`category_id`, `created_at`, `id`, `product_id`) VALUES (22, '2025-02-22 11:59:07.095000', 1, 1);
 INSERT INTO `category_bridge` (`category_id`, `created_at`, `id`, `product_id`) VALUES (22, '2025-02-22 11:59:08.735741', 2, 2);
 INSERT INTO `category_bridge` (`category_id`, `created_at`, `id`, `product_id`) VALUES (22, '2025-02-22 11:59:09.395859', 3, 3);
@@ -3216,7 +3216,7 @@ INSERT INTO `category_bridge` (`category_id`, `created_at`, `id`, `product_id`) 
 INSERT INTO `category_bridge` (`category_id`, `created_at`, `id`, `product_id`) VALUES (12, '2025-02-22 12:02:26.205904', 245, 245);
 INSERT INTO `category_bridge` (`category_id`, `created_at`, `id`, `product_id`) VALUES (12, '2025-02-22 12:02:27.195923', 246, 246);
 
-## 상품 리뷰
+-- 상품 리뷰
 INSERT INTO `review` (`id`, `created_at`, `modified_at`, `content`, `image`, `rating`, `email`, `product_id`, `shop_id`) VALUES (1, '2025-03-07 22:12:51', '2025-03-07 22:12:51', '좋아요!', NULL, 5, 'user1@test.com', 1, 1);
 INSERT INTO `review` (`id`, `created_at`, `modified_at`, `content`, `image`, `rating`, `email`, `product_id`, `shop_id`) VALUES (2, '2025-03-07 22:12:54', '2025-03-07 22:12:54', '좋아요!', NULL, 5, 'user1@test.com', 2, 1);
 INSERT INTO `review` (`id`, `created_at`, `modified_at`, `content`, `image`, `rating`, `email`, `product_id`, `shop_id`) VALUES (3, '2025-03-07 22:12:55', '2025-03-07 22:12:55', '좋아요!', NULL, 5, 'user1@test.com', 3, 1);
@@ -3466,7 +3466,7 @@ INSERT INTO `review` (`id`, `created_at`, `modified_at`, `content`, `image`, `ra
 INSERT INTO `review` (`id`, `created_at`, `modified_at`, `content`, `image`, `rating`, `email`, `product_id`, `shop_id`) VALUES (247, '2025-03-07 22:16:57', '2025-03-07 22:16:57', '좋아요!', NULL, 5, 'user1@test.com', 247, 5);
 
 
-## 이벤트 데이터 추가
+-- 이벤트 데이터 추가
 INSERT INTO `event` (`id`, `created_at`, `modified_at`, `content`, `end_at`, `image`, `start_at`, `title`) VALUES (8, '2025-02-21 02:05:37', '2025-02-21 02:05:37', '작가만들기 프로젝트! 아이디어이벤트(~20250228)', '2025-02-28', 'd5875c15-5a01-48e4-b525-54b225da2a37-banner3.jpg', '2025-02-21', '작가만들기 프로젝트! 아이디어이벤트');
 INSERT INTO `event` (`id`, `created_at`, `modified_at`, `content`, `end_at`, `image`, `start_at`, `title`) VALUES (9, '2025-02-21 02:05:55', '2025-02-21 02:05:55', 'BEST 졸업맞이 선물 이벤트(2025-01-21 ~ 2025-02-28)', '2025-02-28', 'c21e0b81-a676-4496-b372-87cb5d3f8549-banner4.jpg', '2025-02-21', 'BEST 졸업맞이 선물 이벤트');
 INSERT INTO `event` (`id`, `created_at`, `modified_at`, `content`, `end_at`, `image`, `start_at`, `title`) VALUES (10, '2025-02-21 02:06:18', '2025-02-21 02:06:18', '봄맞이 피자할인 이벤트(~20250221)', '2025-02-28', '1b1e68cb-0dd7-4326-a773-6513ac8c67a1-banner5.png', '2025-02-21', '봄맞이 피자할인 이벤트');
@@ -3498,7 +3498,7 @@ INSERT INTO luckydoki.event_bridge (created_at, event_id, id, product_id) VALUES
 INSERT INTO luckydoki.event_bridge (created_at, event_id, id, product_id) VALUES ('2025-02-18 11:51:11.062643', 12, 21, 172);
 
 
-## 커뮤니티 데이터( 커뮤니티, 커뮤니티 댓글)
+-- 커뮤니티 데이터( 커뮤니티, 커뮤니티 댓글)
 
 INSERT INTO `community` (`created_at`, `id`, `modified_at`, `title`, `content`, `email`) VALUES ('2025-02-17 12:14:17', 5, '2025-02-17 12:14:17', '예쁜 은반지~', '반지가 정말 예쁜 것 같아서 한 번 사봤는데 어때요?\r\n\r\n# 은반지\r\n', 'seller1@test.com');
 INSERT INTO `community` (`created_at`, `id`, `modified_at`, `title`, `content`, `email`) VALUES ('2025-02-17 12:18:29', 6, '2025-02-17 12:18:29', '이런 커플링은 어때요?', '요즘은 다양한 커플링이 있더라구요 \r\n\r\n은으로 된 것도 예쁘지만, 나무로 된 것도 색다르게 예쁘네요 ㅎㅎ\r\n\r\n#커플링\r\n', 'seller1@test.com');

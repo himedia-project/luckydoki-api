@@ -30,3 +30,4 @@ Dockerfile
 .dockerignore
 docker-compose*.yml
 gradlew.bat
+*.sh
