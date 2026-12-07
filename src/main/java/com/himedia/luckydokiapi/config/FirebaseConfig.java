@@ -26,6 +26,10 @@ public class FirebaseConfig {
 
     @PostConstruct
     public void initialize() {
+        if (!firebaseConfigFilePath.exists()) {
+            log.warn("Firebase 서비스 계정 파일(firebase-service-account.json)이 없어 Firebase 초기화를 건너뜁니다.");
+            return;
+        }
         try {
             InputStream serviceAccount = firebaseConfigFilePath.getInputStream();
             

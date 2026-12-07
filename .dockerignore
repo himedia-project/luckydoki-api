@@ -1,0 +1,15 @@
+.git
+.github
+.gradle
+.idea
+.vscode
+build
+out
+logs
+mysql
+logstash
+.env
+*.md
+Dockerfile
+.dockerignore
+docker-compose.yml
