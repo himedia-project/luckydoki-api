@@ -225,3 +225,60 @@ https://www.figma.com/design/fKeAplwU25tyqQQlonz3oI/luckydoki?node-id=0-1&t=gSTm
     * Querydsl (타입 안전 쿼리)
 
 <br>
+
+## 🚀 실행 방법 (Docker Compose & `run.sh`)
+
+### 1. 사전 준비
+- 프로젝트 루트에 `.env` 파일을 생성하고 환경변수를 설정합니다.
+- 선택 연동 파일 (필요 시 `src/main/resources/` 하위에 배치):
+  - `firebase-service-account.json` (FCM 푸시 알림 사용 시; 파일이 없으면 초기화만 건너뛰고 정상 기동)
+  - `google-translation-account.json` (Google Translation API 번역 기능 사용 시)
+
+### 2. 환경별 구성
+| 환경 | Compose 파일 | Spring 프로파일 | 구성 요약 |
+| --- | --- | --- | --- |
+| **개발 (`dev`)** | `docker-compose.dev.yml` | `application-dev.yml` (`dev`) | MySQL(`3308`), MongoDB(`27017`), Redis(`6379`), Elasticsearch(`9200`), Kafka KRaft(`9092`), Logstash, Kibana(`5601`), `spring-app-api`(`8080`) |
+| **운영 (`prod`)** | `docker-compose.prod.yml` | `application-prod.yml` (`prod`) | 외부 RDS / MongoDB Atlas 연동 전제, Redis / Elasticsearch / Kafka KRaft / Logstash / Kibana / `spring-app-api`(`8080`) |
+
+### 3. `run.sh` 사용법 (Git Bash / Linux / macOS)
+```bash
+# 1) dev 환경 일반 실행 (안전 모드: ddl-auto=update, sql.init.mode=never)
+./run.sh
+
+# 2) dev 이미지 재빌드 후 실행
+./run.sh --build
+
+# 3) dev DB 초기화 (create + data.sql + NotProd) 후 자동으로 안전 모드 복귀 및 ES 색인 검증
+./run.sh --init-db
+./run.sh --init-db -y        # 확인 프롬프트 생략
+./run.sh --init-db --build   # 이미지 재빌드 포함 초기화
+
+# 4) prod 환경 실행 (--prod에서는 --init-db 자동 차단)
+./run.sh --prod --build
+
+# 5) 상태 확인 / 실시간 로그 / 종료
+./run.sh --status
+./run.sh --logs
+./run.sh --down
+```
+
+### 4. `run.sh` 옵션 정리
+| 옵션 | 설명 |
+| --- | --- |
+| `--dev` | 개발 환경 사용 (기본값, `docker-compose.dev.yml`) |
+| `--prod` | 운영 환경 사용 (`docker-compose.prod.yml`) |
+| `--build`, `-b` | `spring-app-api` 이미지를 다시 빌드 후 실행 |
+| `--init-db` | (`dev` 전용) 기존 테이블 재생성(`create`) + `sql/data.sql` + `NotProd` 1회 적재 후 자동으로 안전 모드(`update` + `never`)로 복귀 및 MySQL/Elasticsearch 건수 검증 |
+| `-y`, `--yes` | `--init-db` 실행 시 확인 프롬프트 생략 |
+| `--down` | 컨테이너 중지 및 제거 (`docker compose down`) |
+| `--logs` | `spring_app_api` 실시간 로그 출력 |
+| `--status` | 컨테이너 상태 확인 (`docker compose ps`) |
+| `-h`, `--help` | 도움말 출력 |
+
+### 5. 주요 로컬 접속 정보 (`dev`)
+- **Swagger UI**: `http://localhost:8080/swagger-ui/index.html`
+- **Kibana**: `http://localhost:5601`
+- **Elasticsearch**: `http://localhost:9200`
+- **MySQL**: `localhost:3308` / **Redis**: `localhost:6379` / **Kafka**: `localhost:9092`
+
+<br>
