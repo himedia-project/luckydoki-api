@@ -1,15 +1,32 @@
+# Git & CI
 .git
+.gitignore
+.gitattributes
 .github
-.gradle
+
+# IDE & OS
 .idea
 .vscode
+*.iml
+.DS_Store
+
+# Gradle & Build outputs
+.gradle
 build
 out
+bin
+
+# Logs & Infra & Node
 logs
+*.log
 mysql
 logstash
+
+# Env & Docs & Docker files
 .env
+.env.*
 *.md
 Dockerfile
 .dockerignore
-docker-compose.yml
+docker-compose*.yml
+gradlew.bat
